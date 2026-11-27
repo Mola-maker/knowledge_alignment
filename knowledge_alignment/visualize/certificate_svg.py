@@ -134,7 +134,7 @@ def render_apache_certificate_svg(
         debt_trailer = f"{first_debt.id} ({_truncate(first_debt.concept, 24)})"
 
     width, height = 960, 560
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="{escape(title)}">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{escape(title)}">
   <defs>
     <linearGradient id="kaCertBg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#090f1d"/>

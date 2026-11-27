@@ -113,7 +113,7 @@ def render_language_stacks_svg(
         )
 
     total_sessions = sum(s.session_count for s in active)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="{escape(title)}">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{escape(title)}">
   <defs>
     <linearGradient id="kaStacksBg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0b1120"/>
@@ -165,7 +165,7 @@ def render_single_stack_card_svg(stack: LanguageStackSummary) -> str:
 
     concepts_str = ", ".join(stack.top_concepts) if stack.top_concepts else "No aligned concepts yet"
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="{escape(stack.language)} Stack Alignment Card">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{escape(stack.language)} Stack Alignment Card">
   <defs>
     <linearGradient id="kaLangGrad_{escape(stack.slug)}" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="{stack.color}"/>

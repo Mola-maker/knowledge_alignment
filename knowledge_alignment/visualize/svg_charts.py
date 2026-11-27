@@ -200,7 +200,7 @@ def render_growth_curves_svg(
             f'fill="#94a3b8" font-size="15">No sessions recorded yet</text>'
         )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="{escape(title)}">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{escape(title)}">
   <defs>
     <linearGradient id="kaBgGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0b1120"/>
@@ -324,7 +324,7 @@ def render_debt_and_mastery_svg(report: AnalyticsReport) -> str:
             f'<text x="{rp_x + rp_w / 2}" y="{rp_y + 160}" text-anchor="middle" fill="#94a3b8" font-size="13">No domain sessions logged yet</text>'
         )
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="100%" role="img" aria-label="Knowledge Debt Burndown and Domain Mastery">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Knowledge Debt Burndown and Domain Mastery">
   <style>
     text {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }}
     .ka-line {{
