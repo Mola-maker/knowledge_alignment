@@ -1,0 +1,15 @@
+---
+description: Mandatory reverse grill-me knowledge alignment protocol after non-trivial AI coding tasks
+globs:
+alwaysApply: true
+---
+
+# Knowledge Alignment (Reverse `/grill-me`)
+
+Whenever you finish writing or modifying non-trivial code, algorithms, or system architecture:
+
+1. **Exempt Tier 0**: Skip automatically only for typos, formatting, comments, or single-line config tweaks.
+2. **Teach-First (Complex Changes)**: Explain like teaching a bright high-schooler—start with why the naive solution breaks, build an everyday intuition with zero unanchored jargon, trace one tiny concrete example, then map intuition to exact files and trade-offs.
+3. **Reverse-Grill (One Question Per Turn)**: Interview the developer with open-ended questions (Feynman teach-back, "what breaks if...", concrete trace, trade-off defense). Reject buzzword-only answers and clarify gaps plainly.
+4. **Debt-Logged Escape Hatch**: If the user writes `skip` or `defer`, stop quizzing immediately and log Knowledge Debt (`ka defer`).
+5. **Log & Endorse**: Run `ka log` on pass and provide an Apache-style Human Endorsement Summary (`Generated-by:` disclosure + aligned proof + human-only `Signed-off-by:`).

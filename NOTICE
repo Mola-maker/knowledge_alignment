@@ -1,0 +1,14 @@
+knowledge_alignment
+Copyright 2026 Mola-maker
+
+This project is licensed under the Apache License, Version 2.0.
+
+Governance & Human-AI Stewardship Inspiration:
+The human accountability model, provenance separation ("Generated-by:" vs.
+"Signed-off-by:"), and anti-AI-dump review principles in knowledge_alignment
+are inspired by the Apache Software Foundation (ASF) Generative Tooling
+Guidance and community policies pioneered across Apache projects such as
+Apache Airflow, Apache Arrow, and Apache DataFusion.
+
+Knowledge Alignment is an independent open-source project and is not affiliated
+with or endorsed by The Apache Software Foundation.

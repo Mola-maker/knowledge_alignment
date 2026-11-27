@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "knowledge-alignment"
+version = "0.1.0"
+description = "Reverse grill-me AI agent skill for developer-AI knowledge alignment: Apache-inspired human accountability, high-school-clear teaching, pluggable RAG memory, and animated learning analytics."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [
+  { name = "mola", email = "229602071+Mola-maker@users.noreply.github.com" },
+]
+keywords = [
+  "ai-agents",
+  "agent-skills",
+  "knowledge-alignment",
+  "feynman-technique",
+  "rag",
+  "memory",
+  "apache-way",
+  "human-accountability",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Education",
+]
+dependencies = []
+
+[project.optional-dependencies]
+gif = ["Pillow>=10.0.0"]
+chroma = ["chromadb>=0.5.0"]
+lancedb = ["lancedb>=0.12.0"]
+mem0 = ["mem0ai>=0.1.0"]
+all = [
+  "Pillow>=10.0.0",
+  "chromadb>=0.5.0",
+  "lancedb>=0.12.0",
+  "mem0ai>=0.1.0",
+]
+
+[project.scripts]
+ka = "knowledge_alignment.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Mola-maker/knowledge_alignment"
+Repository = "https://github.com/Mola-maker/knowledge_alignment"
+Issues = "https://github.com/Mola-maker/knowledge_alignment/issues"
+
+[tool.setuptools.packages.find]
+include = ["knowledge_alignment*"]

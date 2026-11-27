@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Knowledge Alignment Analytics Dashboard</title>
+<style>
+  :root[data-theme="dark"] {
+    --bg: #0b1120;
+    --card: #111a2e;
+    --card-border: #23324d;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --grid: #24324a;
+    --pill: #1e293b;
+  }
+  :root[data-theme="light"] {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --card-border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --grid: #e2e8f0;
+    --pill: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 14px; margin-bottom: 18px;
+  }
+  h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, button {
+    background: var(--card); color: var(--text); border: 1px solid var(--card-border);
+    border-radius: 8px; padding: 7px 12px; font-size: 0.85rem; cursor: pointer;
+  }
+  button:hover { border-color: #38bdf8; }
+  .btn-primary { background: #0284c7; border-color: #38bdf8; color: #fff; font-weight: 600; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 12px;
+    padding: 14px 16px; position: relative; overflow: hidden;
+  }
+  .kpi::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+    background: var(--accent, #38bdf8);
+  }
+  .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+  .kpi-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
+  .kpi-val { font-size: 1.8rem; font-weight: 800; }
+  .kpi-sub { font-size: 0.82rem; font-weight: 600; color: var(--accent, #38bdf8); }
+  .card {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 10px;
+  }
+  .card-title { font-weight: 700; font-size: 1rem; }
+  .toggles { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.84rem; }
+  .toggles label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .playback {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding-top: 10px; border-top: 1px solid var(--card-border); margin-top: 8px;
+  }
+  .playback input[type="range"] { flex: 1; min-width: 180px; accent-color: #38bdf8; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+  svg.chart { width: 100%; height: auto; display: block; }
+  .tooltip {
+    position: fixed; pointer-events: none; background: rgba(15, 23, 42, 0.96);
+    color: #f8fafc; border: 1px solid #38bdf8; border-radius: 8px; padding: 9px 11px;
+    font-size: 0.78rem; max-width: 280px; display: none; z-index: 20;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--card-border); }
+  th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  }
+  .badge-aligned { background: rgba(52, 211, 153, 0.16); color: #34d399; }
+  .badge-deferred { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+  .badge-open { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+  .badge-resolved { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>Knowledge Alignment Analytics</h1>
+      <div class="subtitle">Apache-Inspired Comprehension Over Output &bull; Interactive Learning Trajectory &amp; Debt Burndown</div>
+    </div>
+    <div class="controls">
+      <select id="projectFilter" aria-label="Filter by project">
+        <option value="__ALL__">All Projects</option>
+      </select>
+      <button id="themeToggle" type="button">Light / Dark</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi" style="--accent:#38bdf8">
+      <div class="kpi-label">Understanding Index</div>
+      <div class="kpi-row"><span class="kpi-val" id="kpiU">0.0</span><span class="kpi-sub" id="kpiUDelta">Feynman 0.0/5</span></div>
+    </div>
+    <div class="kpi" style="--accent:#34d399">
+      <div class="kpi-label">Alignment Efficiency</div>
+      <div class="kpi-row"><span class="kpi-val" id="kpiE">0.0</span><span class="kpi-sub" id="kpiEDelta">0.0 rounds avg</span></div>
+    </div>
+    <div class="kpi" style="--accent:#f59e0b">
+      <div class="kpi-label">Alignment ROI</div>
+      <div class="kpi-row"><span class="kpi-val" id="kpiR">0.0</span><span class="kpi-sub" id="kpiCov">0% coverage</span></div>
+    </div>
+    <div class="kpi" style="--accent:#fb7185">
+      <div class="kpi-label">Knowledge Debt</div>
+      <div class="kpi-row"><span class="kpi-val" id="kpiDebt">0</span><span class="kpi-sub" id="kpiDebtSub">0 paid down</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title">Understanding, Efficiency &amp; ROI Growth Curves</div>
+      <div class="toggles">
+        <label><input type="checkbox" id="showU" checked/><span style="color:#38bdf8;font-weight:700">Understanding</span></label>
+        <label><input type="checkbox" id="showE" checked/><span style="color:#34d399;font-weight:700">Efficiency</span></label>
+        <label><input type="checkbox" id="showR" checked/><span style="color:#f59e0b;font-weight:700">ROI</span></label>
+      </div>
+    </div>
+    <svg id="mainChart" class="chart" viewBox="0 0 920 340"></svg>
+    <div class="playback">
+      <button id="playBtn" class="btn-primary" type="button">Play Journey</button>
+      <button id="resetBtn" type="button">Reset</button>
+      <select id="speedSelect" aria-label="Playback speed">
+        <option value="550">1x Speed</option>
+        <option value="300">2x Speed</option>
+        <option value="150">3x Speed</option>
+      </select>
+      <input id="scrubber" type="range" min="1" max="1" value="1" aria-label="Session scrubber"/>
+      <span id="stepLabel" style="font-size:0.82rem;color:var(--muted);min-width:110px;text-align:right">Session 0 / 0</span>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><div class="card-title">Domain Mastery Radar</div></div>
+      <svg id="radarChart" class="chart" viewBox="0 0 420 300"></svg>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">Knowledge Debt Burndown</div></div>
+      <svg id="debtChart" class="chart" viewBox="0 0 420 300"></svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title">Alignment Sessions &amp; Knowledge Debt Ledger</div></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Concept</th><th>Project</th><th>Domain</th><th>Status</th><th>Feynman</th><th>Rounds</th><th>Reused</th></tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<div id="tooltip" class="tooltip"></div>
+
+<script>
+const KA_DATA = {"report": {"total_sessions": 16, "aligned_sessions": 14, "deferred_sessions": 2, "open_debt_count": 1, "resolved_debt_count": 1, "understanding_index": 82.4, "efficiency_index": 97.0, "roi_index": 75.9, "comprehension_coverage": 93.3, "avg_feynman_score": 4.07, "avg_rounds": 2.0, "first_pass_rate": 78.6, "anti_buzzword_rate": 85.7, "remedial_rate": 14.3, "concept_transfer_rate": 71.4, "total_reused_concepts": 13, "understanding_delta": 60.4, "efficiency_delta": 75.2, "roi_delta": 5.9, "series": [{"index": 1, "event_id": "ka-evt-demo01", "timestamp": "2026-10-02T09:15:00+00:00", "project": "storage-engine", "concept": "Consistent Hashing Ring", "domain": "architecture", "status": "aligned", "feynman_score": 2.0, "rounds": 4, "duration_sec": 280, "understanding_index": 22.0, "efficiency_index": 21.8, "roi_index": 70.0, "comprehension_coverage": 100.0, "open_debt_count": 0, "resolved_debt_count": 0, "reused_count": 0}, {"index": 2, "event_id": "ka-evt-demo02", "timestamp": "2026-10-04T14:20:00+00:00", "project": "storage-engine", "concept": "Bloom Filter", "domain": "algorithms", "status": "aligned", "feynman_score": 2.5, "rounds": 3, "duration_sec": 220, "understanding_index": 24.8, "efficiency_index": 33.1, "roi_index": 70.0, "comprehension_coverage": 100.0, "open_debt_count": 0, "resolved_debt_count": 0, "reused_count": 0}, {"index": 3, "event_id": "ka-evt-demo03", "timestamp": "2026-10-06T18:45:00+00:00", "project": "storage-engine", "concept": "MVCC Snapshot Isolation", "domain": "concurrency", "status": "deferred", "feynman_score": 0.0, "rounds": 0, "duration_sec": 0, "understanding_index": 16.5, "efficiency_index": 33.1, "roi_index": 30.0, "comprehension_coverage": 66.7, "open_debt_count": 1, "resolved_debt_count": 0, "reused_count": 0}, {"index": 4, "event_id": "ka-evt-demo04", "timestamp": "2026-10-08T10:30:00+00:00", "project": "api-gateway", "concept": "Token Bucket Rate Limiter", "domain": "architecture", "status": "aligned", "feynman_score": 3.0, "rounds": 3, "duration_sec": 190, "understanding_index": 25.6, "efficiency_index": 37.9, "roi_index": 33.8, "comprehension_coverage": 75.0, "open_debt_count": 1, "resolved_debt_count": 0, "reused_count": 0}, {"index": 5, "event_id": "ka-evt-demo05", "timestamp": "2026-10-10T11:10:00+00:00", "project": "storage-engine", "concept": "Write-Ahead Log (WAL)", "domain": "systems", "status": "aligned", "feynman_score": 3.5, "rounds": 2, "duration_sec": 150, "understanding_index": 37.2, "efficiency_index": 47.0, "roi_index": 43.5, "comprehension_coverage": 80.0, "open_debt_count": 1, "resolved_debt_count": 0, "reused_count": 1}, {"index": 6, "event_id": "ka-evt-demo06", "timestamp": "2026-10-12T16:05:00+00:00", "project": "storage-engine", "concept": "LSM-Tree Compaction", "domain": "algorithms", "status": "aligned", "feynman_score": 4.0, "rounds": 2, "duration_sec": 165, "understanding_index": 45.8, "efficiency_index": 52.8, "roi_index": 49.5, "comprehension_coverage": 83.3, "open_debt_count": 1, "resolved_debt_count": 0, "reused_count": 3}, {"index": 7, "event_id": "ka-evt-demo07", "timestamp": "2026-10-15T09:40:00+00:00", "project": "api-gateway", "concept": "Constant-Time HMAC Verification", "domain": "security", "status": "aligned", "feynman_score": 4.0, "rounds": 2, "duration_sec": 130, "understanding_index": 57.0, "efficiency_index": 65.8, "roi_index": 48.6, "comprehension_coverage": 85.7, "open_debt_count": 1, "resolved_debt_count": 0, "reused_count": 3}, {"index": 8, "event_id": "ka-evt-demo08", "timestamp": "2026-10-18T13:20:00+00:00", "project": "storage-engine", "concept": "MVCC Snapshot Isolation (Debt Paydown)", "domain": "concurrency", "status": "aligned", "feynman_score": 4.5, "rounds": 2, "duration_sec": 150, "understanding_index": 72.8, "efficiency_index": 68.5, "roi_index": 82.9, "comprehension_coverage": 100.0, "open_debt_count": 0, "resolved_debt_count": 1, "reused_count": 4}, {"index": 9, "event_id": "ka-evt-demo09", "timestamp": "2026-10-21T15:00:00+00:00", "project": "api-gateway", "concept": "Circuit Breaker State Machine", "domain": "architecture", "status": "aligned", "feynman_score": 4.5, "rounds": 2, "duration_sec": 120, "understanding_index": 83.9, "efficiency_index": 76.0, "roi_index": 85.0, "comprehension_coverage": 100.0, "open_debt_count": 0, "resolved_debt_count": 1, "reused_count": 5}, {"index": 10, "event_id": "ka-evt-demo10", "timestamp": "2026-10-25T10:15:00+00:00", "project": "api-gateway", "concept": "OAuth2 PKCE Flow", "domain": "security", "status": "aligned", "feynman_score": 4.5, "rounds": 2, "duration_sec": 135, "understanding_index": 90.8, "efficiency_index": 82.9, "roi_index": 86.7, "comprehension_coverage": 100.0, "open_debt_count": 0, "resolved_debt_count": 1, "reused_count": 6}, {"index": 11, "event_id": "ka-evt-demo11", "timestamp": "2026-10-29T17:10:00+00:00", "project": "storage-engine", "concept": "Lock-Free SPSC Ring Buffer", "domain": "concurrency", "status": "aligned", "feynman_score": 4.5, "rounds": 2, "duration_sec": 145, "understanding_index": 92.7, "efficiency_index": 83.7, "roi_index": 88.0, "comprehension_coverage": 100.0, "open_debt_count": 0, "resolved_debt_count": 1, "reused_count": 7}, {"index": 12, "event_id": "ka-evt-demo12", "timestamp": "2026-11-02T19:00:00+00:00", "project": "rag-service", "concept": "HNSW Graph Quantization", "domain": "algorithms", "status": "deferred", "feynman_score": 0.0, "rounds": 0, "duration_sec": 0, "understanding_index": 77.8, "efficiency_index": 84.5, "roi_index": 71.4, "comprehension_coverage": 90.9, "open_debt_count": 1, "resolved_debt_count": 1, "reused_count": 7}, {"index": 13, "event_id": "ka-evt-demo13", "timestamp": "2026-11-06T09:50:00+00:00", "project": "rag-service", "concept": "Okapi BM25 Ranking", "domain": "algorithms", "status": "aligned", "feynman_score": 5.0, "rounds": 1, "duration_sec": 105, "understanding_index": 79.7, "efficiency_index": 88.0, "roi_index": 72.8, "comprehension_coverage": 91.7, "open_debt_count": 1, "resolved_debt_count": 1, "reused_count": 8}, {"index": 14, "event_id": "ka-evt-demo14", "timestamp": "2026-11-11T14:40:00+00:00", "project": "rag-service", "concept": "Reciprocal Rank Fusion (RRF)", "domain": "algorithms", "status": "aligned", "feynman_score": 5.0, "rounds": 1, "duration_sec": 85, "understanding_index": 80.6, "efficiency_index": 91.0, "roi_index": 74.0, "comprehension_coverage": 92.3, "open_debt_count": 1, "resolved_debt_count": 1, "reused_count": 9}, {"index": 15, "event_id": "ka-evt-demo15", "timestamp": "2026-11-16T11:25:00+00:00", "project": "api-gateway", "concept": "Idempotency Key Store", "domain": "systems", "status": "aligned", "feynman_score": 5.0, "rounds": 1, "duration_sec": 90, "understanding_index": 81.5, "efficiency_index": 94.0, "roi_index": 75.1, "comprehension_coverage": 92.9, "open_debt_count": 1, "resolved_debt_count": 1, "reused_count": 11}, {"index": 16, "event_id": "ka-evt-demo16", "timestamp": "2026-11-22T16:10:00+00:00", "project": "storage-engine", "concept": "Backpressure Bounded Queue", "domain": "concurrency", "status": "aligned", "feynman_score": 5.0, "rounds": 1, "duration_sec": 95, "understanding_index": 82.4, "efficiency_index": 97.0, "roi_index": 75.9, "comprehension_coverage": 93.3, "open_debt_count": 1, "resolved_debt_count": 1, "reused_count": 13}], "domains": [{"domain": "concurrency", "session_count": 4, "aligned_count": 3, "avg_feynman_score": 4.67, "first_pass_rate": 100.0, "mastery_score": 95.3}, {"domain": "security", "session_count": 2, "aligned_count": 2, "avg_feynman_score": 4.25, "first_pass_rate": 100.0, "mastery_score": 85.0}, {"domain": "systems", "session_count": 2, "aligned_count": 2, "avg_feynman_score": 4.25, "first_pass_rate": 100.0, "mastery_score": 85.0}, {"domain": "algorithms", "session_count": 5, "aligned_count": 4, "avg_feynman_score": 4.12, "first_pass_rate": 75.0, "mastery_score": 80.2}, {"domain": "architecture", "session_count": 3, "aligned_count": 3, "avg_feynman_score": 3.17, "first_pass_rate": 33.3, "mastery_score": 54.3}]}, "events": [{"id": "ka-evt-demo01", "timestamp": "2026-10-02T09:15:00+00:00", "project": "storage-engine", "concept": "Consistent Hashing Ring", "domain": "architecture", "tier": 2, "status": "aligned", "feynman_score": 2.0, "rounds": 4, "first_pass": false, "anti_buzzword_pass": false, "remedial_count": 2, "duration_sec": 280, "complexity_weight": 4, "reused_concepts": [], "files": ["router/hash_ring.py"], "intuition_summary": "Place servers and keys around a clock face; each key walks clockwise to the first server.", "engineering_map": "hash_ring.py:ConsistentHashRing uses 128 virtual nodes per physical host to prevent hot shards.", "ai_tool": "Claude Code", "notes": "Initially relied on 'O(log N) partitioning' buzzword before clarifying virtual-node skew.", "resolved_debt_id": null}, {"id": "ka-evt-demo02", "timestamp": "2026-10-04T14:20:00+00:00", "project": "storage-engine", "concept": "Bloom Filter", "domain": "algorithms", "tier": 2, "status": "aligned", "feynman_score": 2.5, "rounds": 3, "first_pass": false, "anti_buzzword_pass": false, "remedial_count": 1, "duration_sec": 220, "complexity_weight": 3, "reused_concepts": [], "files": ["index/bloom.py"], "intuition_summary": "A guest list stamped into shared checkboxes: an empty box guarantees absent, all-checked means maybe present.", "engineering_map": "bloom.py:BloomFilter sets k=7 bit positions using double hashing h1 + i*h2.", "ai_tool": "Claude Code", "notes": "Clarified why false negatives cannot happen while false positives can.", "resolved_debt_id": null}, {"id": "ka-evt-demo03", "timestamp": "2026-10-06T18:45:00+00:00", "project": "storage-engine", "concept": "MVCC Snapshot Isolation", "domain": "concurrency", "tier": 2, "status": "deferred", "feynman_score": 0.0, "rounds": 0, "first_pass": false, "anti_buzzword_pass": false, "remedial_count": 0, "duration_sec": 0, "complexity_weight": 5, "reused_concepts": [], "files": ["tx/mvcc.py"], "intuition_summary": "", "engineering_map": "", "ai_tool": "Claude Code", "notes": "Hotfix deadline before deploy; pay down prior to write-skew test suite.", "resolved_debt_id": null}, {"id": "ka-evt-demo04", "timestamp": "2026-10-08T10:30:00+00:00", "project": "api-gateway", "concept": "Token Bucket Rate Limiter", "domain": "architecture", "tier": 2, "status": "aligned", "feynman_score": 3.0, "rounds": 3, "first_pass": false, "anti_buzzword_pass": true, "remedial_count": 1, "duration_sec": 190, "complexity_weight": 3, "reused_concepts": [], "files": ["gateway/rate_limit.py"], "intuition_summary": "A ticket jar with a max capacity that refills steadily; bursts spend saved tickets without starving.", "engineering_map": "rate_limit.py:TokenBucket refills lazily via time.monotonic() delta inside a single lock.", "ai_tool": "Antigravity", "notes": "", "resolved_debt_id": null}, {"id": "ka-evt-demo05", "timestamp": "2026-10-10T11:10:00+00:00", "project": "storage-engine", "concept": "Write-Ahead Log (WAL)", "domain": "systems", "tier": 2, "status": "aligned", "feynman_score": 3.5, "rounds": 2, "first_pass": true, "anti_buzzword_pass": true, "remedial_count": 0, "duration_sec": 150, "complexity_weight": 4, "reused_concepts": ["Bloom Filter"], "files": ["storage/wal.py"], "intuition_summary": "Write every order on a sequential notepad and sync it to disk before rearranging kitchen shelves.", "engineering_map": "wal.py:append_frame writes CRC32 length-prefixed records with fsync batching.", "ai_tool": "Antigravity", "notes": "", "resolved_debt_id": null}, {"id": "ka-evt-demo06", "timestamp": "2026-10-12T16:05:00+00:00", "project": "storage-engine", "concept": "LSM-Tree Compaction", "domain": "algorithms", "tier": 2, "status": "aligned", "feynman_score": 4.0, "rounds": 2, "first_pass": true, "anti_buzzword_pass": true, "remedial_count": 0, "duration_sec": 165, "complexity_weight": 5, "reused_concepts": ["Bloom Filter", "Write-Ahead Log (WAL)"], "files": ["storage/lsm.py"], "intuition_summary": "Stack sorted daily notebooks on top of each other, then periodically merge-sort old pads and erase tombstones.", "engineering_map": "lsm.py:LeveledCompactor merges overlapping SSTables and attaches per-table Bloom filters.", "ai_tool": "Claude Code", "notes": "", "resolved_debt_id": null}, {"id": "ka-evt-demo07", "timestamp": "2026-10-15T09:40:00+00:00", "project": "api-gateway", "concept": "Constant-Time HMAC Verification", "domain": "security", "tier": 2, "status": "aligned", "feynman_score": 4.0, "rounds": 2, "first_pass": true, "anti_buzzword_pass": true, "remedial_count": 0, "duration_sec": 130, "complexity_weight": 3, "reused_concepts": [], "files": ["auth/hmac_verify.py"], "intuition_summary": "Compare every letter of two passwords in fixed time so a stopwatch cannot guess where the first mismatch occurred.", "engineering_map": "hmac_verify.py calls hmac.compare_digest instead of == to block timing side-channels.", "ai_tool": "Codex", "notes": "", "resolved_debt_id": null}, {"id": "ka-evt-demo08", "timestamp": "2026-10-18T13:20:00+00:00", "project": "storage-engine", "concept": "MVCC Snapshot Isolation (Debt Paydown)", "domain": "concurrency", "tier": 2, "status": "aligned", "feynman_score": 4.5, "rounds": 2, "first_pass": true, "anti_buzzword_pass": true, "remedial_count": 0, "duration_sec": 150, "complexity_weight": 5, "reused_concepts": ["Write-Ahead Log (WAL)"], "files": ["tx/mvcc.py"], "intuition_summary": "Give each reader a dated photograph of the database so writers append new versions without blocking reads.", "engineering_map": "mvcc.py:SnapshotTxn checks xmin/xmax visibility and aborts conflicting write-write commits.", "ai_tool": "Antigravity", "notes": "Paid down deferred hotfix Knowledge Debt.", "resolved_debt_id": "ka-debt-demo01"}, {"id": "ka-evt-demo09", "timestamp": "2026-10-21T15:00:00+00:00", "project": "api-gateway", "concept": "Circuit Breaker State Machine", "domain": "architecture", "tier": 2, "status": "aligned", "feynman_score": 4.5, "rounds": 2, "first_pass": true, "anti_buzzword_pass": true, "remedial_count": 0, "duration_sec": 120, "complexity_weight": 3, "reused_concepts": ["Token Bucket Rate Limiter"], "files": ["gateway/breaker.py"], "intuition_summary": "Like a house fuse: trip open after repeated overloads, let one test probe through later, then close if healthy.", "engineering_map": "breaker.py:CircuitBreaker transitions Closed -> Open -> HalfOpen via failure-rate threshold.", "ai_tool": "Claude Code", "notes": "", "resolved_debt_id": null}, {"id": "ka-evt-demo10", "timestamp": "2026-10-25T10:15:00+00:00", "project": "api-gateway", "concept": "OAuth2 PKCE Flow", "domain": "security", "tier": 2, "status": "aligned", "feynman_score": 4.5, "rounds": 2, "first_pass": true, "anti_buzzword_pass": true, "remedial_count": 0, "duration_sec": 135, "complexity_weight": 4, "reused_concepts": ["Constant-Time HMAC Verification"], "files": ["auth/pkce.py"], "intuition_summary": "Lock a coat-check ticket with a hashed puzzle so someone intercepting the ticket still lacks the original secret.", "engineering_map": "pkce.py verifies SHA-256(code_verifier) == code_challenge before exchanging auth code.", "ai_tool": "Antigravity", "notes": "", "resolved_debt_id": null}, {"id": "ka-evt-demo11", "timestamp": "2026-10-29T17:10:00+00:00", "project": "storage-engine", "concept": "Lock-Free SPSC Ring Buffer", "domain": "concurrency", "tier": 2, "status": "aligned", "feynman_score": 4.5, "rounds": 2, "first_pass": true, "anti_buzzword_pass": true, "remedial_count": 0, "duration_sec": 145, "complexity_weight": 5, "reused_concepts": ["MVCC Snapshot Isolation (Debt Paydown)"], "files": ["runtime/ring_buffer.py"], "intuition_summary": "One writer advances the write bookmark and one reader advances the read bookmark around a fixed circle without touching each other's lane.", "engineering_map": "ring_buffer.py reserves power-of-2 slots with acquire/release ordering and cache-line padding.", "ai_tool": "Claude Code", "notes": "", "resolved_debt_id": null}, {"id": "ka-evt-demo12", "timestamp": "2026-11-02T19:00:00+00:00", "project": "rag-service", "concept": "HNSW Graph Quantization", "domain": "algorithms", "tier": 2, "status": "deferred", "feynman_score": 0.0, "rounds": 0, "first_pass": false, "anti_buzzword_pass": false, "remedial_count": 0, "duration_sec": 0, "complexity_weight": 5, "reused_concepts": [], "files": ["vector/hnsw_pq.py"], "intuition_summary": "", "engineering_map": "", "ai_tool": "Cursor", "notes": "Benchmarking release freeze; needs alignment on efSearch vs recall drop.", "resolved_debt_id": null}, {"id": "ka-evt-demo13", "timestamp": "2026-11-06T09:50:00+00:00", "project": "rag-service", "concept": "Okapi BM25 Ranking", "domain": "algorithms", "tier": 2, "status": "aligned", "feynman_score": 5.0, "rounds": 1, "first_pass": true, "anti_buzzword_pass": true, "remedial_count": 0, "duration_sec": 105, "complexity_weight": 3, "reused_concepts": ["Bloom Filter"], "files": ["search/bm25.py"], "intuition_summary": "Reward rare matching words, give diminishing credit for repeated words, and normalize against long ramblers.", "engineering_map": "bm25.py computes IDF * tf*(k1+1)/(tf + k1*(1-b+b*dl/avgdl)) with k1=1.5, b=0.75.", "ai_tool": "Antigravity", "notes": "", "resolved_debt_id": null}, {"id": "ka-evt-demo14", "timestamp": "2026-11-11T14:40:00+00:00", "project": "rag-service", "concept": "Reciprocal Rank Fusion (RRF)", "domain": "algorithms", "tier": 1, "status": "aligned", "feynman_score": 5.0, "rounds": 1, "first_pass": true, "anti_buzzword_pass": true, "remedial_count": 0, "duration_sec": 85, "complexity_weight": 3, "reused_concepts": ["Okapi BM25 Ranking"], "files": ["search/hybrid.py"], "intuition_summary": "Combine judges with incompatible score scales by voting solely on finishing rank (1 / (60 + rank)).", "engineering_map": "hybrid.py fuses BM25 + vector rank lists via RRF(k=60) without brittle min-max calibration.", "ai_tool": "Antigravity", "notes": "", "resolved_debt_id": null}, {"id": "ka-evt-demo15", "timestamp": "2026-11-16T11:25:00+00:00", "project": "api-gateway", "concept": "Idempotency Key Store", "domain": "systems", "tier": 1, "status": "aligned", "feynman_score": 5.0, "rounds": 1, "first_pass": true, "anti_buzzword_pass": true, "remedial_count": 0, "duration_sec": 90, "complexity_weight": 4, "reused_concepts": ["Write-Ahead Log (WAL)", "Token Bucket Rate Limiter"], "files": ["gateway/idempotency.py"], "intuition_summary": "Stamp every checkout request with a unique receipt number so network retries return the saved receipt instead of double-charging.", "engineering_map": "idempotency.py keys (tenant, idempotency_key) with payload hash check and TTL cleanup.", "ai_tool": "Claude Code", "notes": "", "resolved_debt_id": null}, {"id": "ka-evt-demo16", "timestamp": "2026-11-22T16:10:00+00:00", "project": "storage-engine", "concept": "Backpressure Bounded Queue", "domain": "concurrency", "tier": 2, "status": "aligned", "feynman_score": 5.0, "rounds": 1, "first_pass": true, "anti_buzzword_pass": true, "remedial_count": 0, "duration_sec": 95, "complexity_weight": 4, "reused_concepts": ["Token Bucket Rate Limiter", "Lock-Free SPSC Ring Buffer"], "files": ["runtime/backpressure.py"], "intuition_summary": "When the kitchen pass counter fills up, force the waiter to wait before taking new tickets instead of piling plates on the floor until crash.", "engineering_map": "backpressure.py enforces bounded async queue capacity with fast-fail timeout.", "ai_tool": "Antigravity", "notes": "", "resolved_debt_id": null}], "debts": [{"id": "ka-debt-demo01", "created_at": "2026-10-06T18:45:00+00:00", "project": "storage-engine", "concept": "MVCC Snapshot Isolation", "domain": "concurrency", "reason": "Hotfix deadline before deploy; pay down prior to write-skew test suite.", "files": ["tx/mvcc.py"], "status": "resolved", "resolved_at": "2026-10-18T13:20:00+00:00", "linked_event_id": "ka-evt-demo03", "ai_tool": "Claude Code"}, {"id": "ka-debt-demo02", "created_at": "2026-11-02T19:00:00+00:00", "project": "rag-service", "concept": "HNSW Graph Quantization", "domain": "algorithms", "reason": "Benchmarking release freeze; needs alignment on efSearch vs recall drop.", "files": ["vector/hnsw_pq.py"], "status": "open", "resolved_at": null, "linked_event_id": "ka-evt-demo12", "ai_tool": "Cursor"}]};
+
+(function () {
+  const projectFilter = document.getElementById("projectFilter");
+  const themeToggle = document.getElementById("themeToggle");
+  const scrubber = document.getElementById("scrubber");
+  const stepLabel = document.getElementById("stepLabel");
+  const playBtn = document.getElementById("playBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const speedSelect = document.getElementById("speedSelect");
+  const tooltip = document.getElementById("tooltip");
+
+  const projects = Array.from(new Set(KA_DATA.events.map(e => e.project))).sort();
+  projects.forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = p; opt.textContent = p;
+    projectFilter.appendChild(opt);
+  });
+
+  let activeEvents = [];
+  let activeSeries = [];
+  let visibleCount = 0;
+  let timer = null;
+
+  function filteredSeries() {
+    const proj = projectFilter.value;
+    if (proj === "__ALL__") {
+      activeEvents = KA_DATA.events.slice();
+      activeSeries = KA_DATA.report.series.slice();
+    } else {
+      activeEvents = KA_DATA.events.filter(e => e.project === proj);
+      activeSeries = KA_DATA.report.series.filter(s => s.project === proj);
+    }
+    scrubber.max = Math.max(1, activeSeries.length);
+    visibleCount = activeSeries.length;
+    scrubber.value = visibleCount;
+    renderAll();
+  }
+
+  function smoothPath(pts, minBound, maxBound) {
+    if (!pts.length) return "";
+    if (pts.length === 1) return `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+      let c1y = p1[1], c2y = p2[1];
+      if (Math.abs(p1[1] - p2[1]) > 1e-6) {
+        const lo = Math.max(minBound ?? -1e9, Math.min(p1[1], p2[1]) - 8);
+        const hi = Math.min(maxBound ?? 1e9, Math.max(p1[1], p2[1]) + 8);
+        c1y = Math.max(lo, Math.min(hi, p1[1] + (p2[1] - p0[1]) / 6));
+        c2y = Math.max(lo, Math.min(hi, p2[1] - (p3[1] - p1[1]) / 6));
+      }
+      d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+
+  function renderMainChart(slice) {
+    const svg = document.getElementById("mainChart");
+    const W = 920, H = 340, padL = 52, padR = 24, padT = 22, padB = 42;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const totalN = Math.max(1, activeSeries.length);
+    const xAt = i => totalN === 1 ? padL + pw / 2 : padL + (i / (totalN - 1)) * pw;
+    const yAt = v => padT + ph * (1 - Math.max(0, Math.min(100, v)) / 100);
+
+    let html = "";
+    [0, 25, 50, 75, 100].forEach(t => {
+      const y = yAt(t);
+      html += `<line x1="${padL}" y1="${y}" x2="${padL + pw}" y2="${y}" stroke="var(--grid)" stroke-dasharray="${t ? '4 4' : ''}"/>`;
+      html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="11">${t}</text>`;
+    });
+
+    activeSeries.forEach((pt, i) => {
+      if (activeSeries.length <= 12 || i % Math.ceil(activeSeries.length / 8) === 0 || i === activeSeries.length - 1) {
+        html += `<text x="${xAt(i)}" y="${padT + ph + 22}" text-anchor="middle" fill="var(--muted)" font-size="11">S${i + 1}</text>`;
+      }
+      if (pt.status === "deferred" && i < slice.length) {
+        html += `<line x1="${xAt(i)}" y1="${padT}" x2="${xAt(i)}" y2="${padT + ph}" stroke="#f43f5e" stroke-dasharray="3 4" opacity="0.6"/>`;
+      }
+    });
+
+    const uPts = slice.map((p, i) => [xAt(i), yAt(p.understanding_index)]);
+    const ePts = slice.map((p, i) => [xAt(i), yAt(p.efficiency_index)]);
+    const rPts = slice.map((p, i) => [xAt(i), yAt(p.roi_index)]);
+
+    if (document.getElementById("showR").checked && rPts.length) {
+      html += `<path d="${smoothPath(rPts, padT, padT + ph)}" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round"/>`;
+    }
+    if (document.getElementById("showE").checked && ePts.length) {
+      html += `<path d="${smoothPath(ePts, padT, padT + ph)}" fill="none" stroke="#34d399" stroke-width="2.8" stroke-linecap="round"/>`;
+    }
+    if (document.getElementById("showU").checked && uPts.length) {
+      html += `<path d="${smoothPath(uPts, padT, padT + ph)}" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>`;
+    }
+
+    slice.forEach((p, i) => {
+      const cx = xAt(i);
+      if (document.getElementById("showU").checked) {
+        html += `<circle class="pt" data-idx="${i}" cx="${cx}" cy="${yAt(p.understanding_index)}" r="4.5" fill="#38bdf8" stroke="var(--bg)" stroke-width="1.5"/>`;
+      }
+      if (document.getElementById("showE").checked) {
+        html += `<circle class="pt" data-idx="${i}" cx="${cx}" cy="${yAt(p.efficiency_index)}" r="3.8" fill="#34d399" stroke="var(--bg)" stroke-width="1.3"/>`;
+      }
+      if (document.getElementById("showR").checked) {
+        html += `<circle class="pt" data-idx="${i}" cx="${cx}" cy="${yAt(p.roi_index)}" r="3.8" fill="#f59e0b" stroke="var(--bg)" stroke-width="1.3"/>`;
+      }
+    });
+
+    svg.innerHTML = html;
+    svg.querySelectorAll(".pt").forEach(el => {
+      el.addEventListener("mousemove", ev => {
+        const pt = slice[Number(el.getAttribute("data-idx"))];
+        tooltip.style.display = "block";
+        tooltip.style.left = (ev.clientX + 14) + "px";
+        tooltip.style.top = (ev.clientY - 12) + "px";
+        tooltip.innerHTML = `<strong>${pt.concept}</strong> (${pt.domain})<br/>
+          Status: <b>${pt.status}</b> | Feynman: <b>${pt.feynman_score}/5</b><br/>
+          Understanding: ${pt.understanding_index} | Efficiency: ${pt.efficiency_index} | ROI: ${pt.roi_index}`;
+      });
+      el.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+    });
+  }
+
+  function renderRadar(sliceEvents) {
+    const svg = document.getElementById("radarChart");
+    const byDom = {};
+    sliceEvents.forEach(e => {
+      if (!byDom[e.domain]) byDom[e.domain] = [];
+      if (e.status === "aligned") byDom[e.domain].push(e);
+    });
+    const keys = Object.keys(byDom).sort();
+    if (keys.length < 3) {
+      svg.innerHTML = `<text x="210" y="150" text-anchor="middle" fill="var(--muted)" font-size="13">Need 3+ domains for radar view</text>`;
+      return;
+    }
+    const cx = 210, cy = 152, R = 100;
+    let html = "";
+    [0.25, 0.5, 0.75, 1.0].forEach(lvl => {
+      const pts = keys.map((_, i) => {
+        const a = -Math.PI / 2 + (i / keys.length) * 2 * Math.PI;
+        return `${(cx + Math.cos(a) * R * lvl).toFixed(1)},${(cy + Math.sin(a) * R * lvl).toFixed(1)}`;
+      }).join(" ");
+      html += `<polygon points="${pts}" fill="none" stroke="var(--grid)" stroke-width="1"/>`;
+    });
+
+    const polyPts = keys.map((k, i) => {
+      const evts = byDom[k];
+      let val = 0;
+      if (evts.length) {
+        const avgF = evts.reduce((s, e) => s + e.feynman_score, 0) / evts.length;
+        const fp = evts.filter(e => e.first_pass).length / evts.length;
+        const mat = Math.min(1, 0.65 + 0.15 * evts.length);
+        val = (0.7 * (avgF / 5) + 0.3 * fp) * mat;
+      }
+      const a = -Math.PI / 2 + (i / keys.length) * 2 * Math.PI;
+      const lx = cx + Math.cos(a) * (R + 22);
+      const ly = cy + Math.sin(a) * (R + 22);
+      html += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(a) * R}" y2="${cy + Math.sin(a) * R}" stroke="var(--grid)"/>`;
+      html += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">${k}</text>`;
+      return `${(cx + Math.cos(a) * R * val).toFixed(1)},${(cy + Math.sin(a) * R * val).toFixed(1)}`;
+    }).join(" ");
+
+    html += `<polygon points="${polyPts}" fill="rgba(56, 189, 248, 0.28)" stroke="#38bdf8" stroke-width="2.5"/>`;
+    svg.innerHTML = html;
+  }
+
+  function renderDebtChart(slice) {
+    const svg = document.getElementById("debtChart");
+    const W = 420, H = 300, padL = 42, padR = 20, padT = 26, padB = 42;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const totalN = Math.max(1, activeSeries.length);
+    const maxY = Math.max(1, ...activeSeries.map(p => p.open_debt_count + p.resolved_debt_count));
+    const xAt = i => totalN === 1 ? padL + pw / 2 : padL + (i / (totalN - 1)) * pw;
+    const yAt = v => padT + ph * (1 - v / maxY);
+
+    let html = `<line x1="${padL}" y1="${padT + ph}" x2="${padL + pw}" y2="${padT + ph}" stroke="var(--grid)"/>`;
+    html += `<text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="var(--muted)" font-size="11">${maxY}</text>`;
+    html += `<text x="${padL - 8}" y="${padT + ph + 4}" text-anchor="end" fill="var(--muted)" font-size="11">0</text>`;
+
+    const openPts = slice.map((p, i) => [xAt(i), yAt(p.open_debt_count)]);
+    const resPts = slice.map((p, i) => [xAt(i), yAt(p.resolved_debt_count)]);
+    if (openPts.length) html += `<path d="${smoothPath(openPts, padT, padT + ph)}" fill="none" stroke="#fb7185" stroke-width="2.6"/>`;
+    if (resPts.length) html += `<path d="${smoothPath(resPts, padT, padT + ph)}" fill="none" stroke="#34d399" stroke-width="2.6"/>`;
+
+    html += `<circle cx="70" cy="${H - 14}" r="4.5" fill="#fb7185"/><text x="80" y="${H - 10}" fill="var(--muted)" font-size="11">Open Debt</text>`;
+    html += `<circle cx="170" cy="${H - 14}" r="4.5" fill="#34d399"/><text x="180" y="${H - 10}" fill="var(--muted)" font-size="11">Paid Down</text>`;
+    svg.innerHTML = html;
+  }
+
+  function renderTable(sliceEvents) {
+    const body = document.getElementById("ledgerBody");
+    body.innerHTML = sliceEvents.slice().reverse().map((e, idx) => {
+      const num = sliceEvents.length - idx;
+      const badge = e.status === "aligned" ? "badge-aligned" : "badge-deferred";
+      const reused = (e.reused_concepts || []).join(", ") || "—";
+      return `<tr>
+        <td>S${num}</td>
+        <td><strong>${e.concept}</strong></td>
+        <td>${e.project}</td>
+        <td>${e.domain}</td>
+        <td><span class="badge ${badge}">${e.status}</span></td>
+        <td>${e.status === "aligned" ? e.feynman_score.toFixed(1) + "/5" : "—"}</td>
+        <td>${e.rounds}</td>
+        <td>${reused}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderAll() {
+    const slice = activeSeries.slice(0, visibleCount);
+    const sliceEvents = activeEvents.slice(0, visibleCount);
+    const last = slice[slice.length - 1];
+    stepLabel.textContent = `Session ${slice.length} / ${activeSeries.length}`;
+
+    if (last) {
+      document.getElementById("kpiU").textContent = last.understanding_index.toFixed(1);
+      document.getElementById("kpiE").textContent = last.efficiency_index.toFixed(1);
+      document.getElementById("kpiR").textContent = last.roi_index.toFixed(1);
+      document.getElementById("kpiCov").textContent = `${last.comprehension_coverage.toFixed(0)}% coverage`;
+      document.getElementById("kpiDebt").textContent = String(last.open_debt_count);
+      document.getElementById("kpiDebtSub").textContent = `${last.resolved_debt_count} paid down`;
+
+      const aligned = sliceEvents.filter(e => e.status === "aligned");
+      const avgF = aligned.length ? (aligned.reduce((s, e) => s + e.feynman_score, 0) / aligned.length) : 0;
+      const avgR = aligned.length ? (aligned.reduce((s, e) => s + e.rounds, 0) / aligned.length) : 0;
+      document.getElementById("kpiUDelta").textContent = `Feynman ${avgF.toFixed(1)}/5`;
+      document.getElementById("kpiEDelta").textContent = `${avgR.toFixed(1)} rounds avg`;
+    }
+    renderMainChart(slice);
+    renderRadar(sliceEvents);
+    renderDebtChart(slice);
+    renderTable(sliceEvents);
+  }
+
+  function stopPlay() {
+    if (timer) { clearInterval(timer); timer = null; }
+    playBtn.textContent = "Play Journey";
+  }
+
+  playBtn.addEventListener("click", () => {
+    if (timer) { stopPlay(); return; }
+    if (visibleCount >= activeSeries.length) visibleCount = 1;
+    playBtn.textContent = "Pause";
+    const stepDelay = Number(speedSelect.value);
+    timer = setInterval(() => {
+      if (visibleCount >= activeSeries.length) { stopPlay(); return; }
+      visibleCount += 1;
+      scrubber.value = visibleCount;
+      renderAll();
+    }, stepDelay);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    stopPlay();
+    visibleCount = activeSeries.length;
+    scrubber.value = visibleCount;
+    renderAll();
+  });
+
+  scrubber.addEventListener("input", () => {
+    stopPlay();
+    visibleCount = Number(scrubber.value);
+    renderAll();
+  });
+
+  ["showU", "showE", "showR"].forEach(id => {
+    document.getElementById(id).addEventListener("change", renderAll);
+  });
+  projectFilter.addEventListener("change", () => { stopPlay(); filteredSeries(); });
+  themeToggle.addEventListener("click", () => {
+    const root = document.documentElement;
+    root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  filteredSeries();
+})();
+</script>
+</body>
+</html>

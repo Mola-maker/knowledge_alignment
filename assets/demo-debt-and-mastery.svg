@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="100%" role="img" aria-label="Knowledge Debt Burndown and Domain Mastery">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .ka-line {
+      stroke-dasharray: 1600;
+      stroke-dashoffset: 1600;
+      animation: kaDraw 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .ka-bar {
+      transform-box: fill-box;
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: kaBarGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .ka-ring {
+      stroke-dasharray: 213.63;
+      stroke-dashoffset: 213.63;
+      animation: kaRing 1.4s ease-out 0.3s forwards;
+    }
+    @keyframes kaDraw { to { stroke-dashoffset: 0; } }
+    @keyframes kaBarGrow { to { transform: scaleX(1); } }
+    @keyframes kaRing { to { stroke-dashoffset: 14.31; } }
+    @media (prefers-reduced-motion: reduce) {
+      .ka-line { stroke-dashoffset: 0; animation: none; }
+      .ka-bar { transform: scaleX(1); animation: none; }
+      .ka-ring { stroke-dashoffset: 14.31; animation: none; }
+    }
+  </style>
+
+  <rect width="960" height="440" rx="16" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="36" y="34" fill="#f8fafc" font-size="18" font-weight="700">Knowledge Debt Burndown &amp; Domain Mastery</text>
+  <text x="36" y="53" fill="#94a3b8" font-size="12">Black-box AI debt vs. verified human comprehension across engineering domains</text>
+
+  <!-- Left Card -->
+  <rect x="36" y="74" width="430" height="330" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="56" y="102" fill="#f8fafc" font-size="14" font-weight="700">Knowledge Debt Trajectory</text>
+  <line x1="84" y1="276" x2="438" y2="276" stroke="#475569"/>
+  <line x1="84" y1="126" x2="438" y2="126" stroke="#334155" stroke-dasharray="4 4"/>
+  <text x="74" y="130" text-anchor="end" fill="#94a3b8" font-size="10">2</text>
+  <text x="74" y="280" text-anchor="end" fill="#94a3b8" font-size="10">0</text>
+  <path d="M 84.00 276.00 C 87.93 276.00, 99.73 276.00, 107.60 276.00 C 115.47 263.50, 123.33 213.50, 131.20 201.00 C 139.07 201.00, 146.93 201.00, 154.80 201.00 C 162.67 201.00, 170.53 201.00, 178.40 201.00 C 186.27 201.00, 194.13 201.00, 202.00 201.00 C 209.87 201.00, 217.73 201.00, 225.60 201.00 C 233.47 213.50, 241.33 263.50, 249.20 276.00 C 257.07 276.00, 264.93 276.00, 272.80 276.00 C 280.67 276.00, 288.53 276.00, 296.40 276.00 C 304.27 276.00, 312.13 276.00, 320.00 276.00 C 327.87 263.50, 335.73 213.50, 343.60 201.00 C 351.47 201.00, 359.33 201.00, 367.20 201.00 C 375.07 201.00, 382.93 201.00, 390.80 201.00 C 398.67 201.00, 406.53 201.00, 414.40 201.00 C 422.27 201.00, 434.07 201.00, 438.00 201.00 L 438.00 276.00 L 84.00 276.00 Z" fill="#f43f5e" opacity="0.16"/>
+  <path class="ka-line" d="M 84.00 276.00 C 87.93 276.00, 99.73 276.00, 107.60 276.00 C 115.47 263.50, 123.33 213.50, 131.20 201.00 C 139.07 201.00, 146.93 201.00, 154.80 201.00 C 162.67 201.00, 170.53 201.00, 178.40 201.00 C 186.27 201.00, 194.13 201.00, 202.00 201.00 C 209.87 201.00, 217.73 201.00, 225.60 201.00 C 233.47 213.50, 241.33 263.50, 249.20 276.00 C 257.07 276.00, 264.93 276.00, 272.80 276.00 C 280.67 276.00, 288.53 276.00, 296.40 276.00 C 304.27 276.00, 312.13 276.00, 320.00 276.00 C 327.87 263.50, 335.73 213.50, 343.60 201.00 C 351.47 201.00, 359.33 201.00, 367.20 201.00 C 375.07 201.00, 382.93 201.00, 390.80 201.00 C 398.67 201.00, 406.53 201.00, 414.40 201.00 C 422.27 201.00, 434.07 201.00, 438.00 201.00" fill="none" stroke="#fb7185" stroke-width="2.6" stroke-linecap="round"/>
+  <path class="ka-line" d="M 84.00 276.00 C 87.93 276.00, 99.73 276.00, 107.60 276.00 C 115.47 276.00, 123.33 276.00, 131.20 276.00 C 139.07 276.00, 146.93 276.00, 154.80 276.00 C 162.67 276.00, 170.53 276.00, 178.40 276.00 C 186.27 276.00, 194.13 276.00, 202.00 276.00 C 209.87 276.00, 217.73 276.00, 225.60 276.00 C 233.47 263.50, 241.33 213.50, 249.20 201.00 C 257.07 201.00, 264.93 201.00, 272.80 201.00 C 280.67 201.00, 288.53 201.00, 296.40 201.00 C 304.27 201.00, 312.13 201.00, 320.00 201.00 C 327.87 201.00, 335.73 201.00, 343.60 201.00 C 351.47 201.00, 359.33 201.00, 367.20 201.00 C 375.07 201.00, 382.93 201.00, 390.80 201.00 C 398.67 201.00, 406.53 201.00, 414.40 201.00 C 422.27 201.00, 434.07 201.00, 438.00 201.00" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round"/>
+
+  <circle cx="62" cy="299" r="4.5" fill="#fb7185"/>
+  <text x="72" y="303" fill="#cbd5e1" font-size="11">Open Debt (1)</text>
+  <circle cx="186" cy="299" r="4.5" fill="#34d399"/>
+  <text x="196" y="303" fill="#cbd5e1" font-size="11">Paid Down (1)</text>
+
+  <!-- Coverage Ring Gauge -->
+  <g transform="translate(104, 356)">
+    <circle cx="0" cy="0" r="34.0" fill="none" stroke="#0f172a" stroke-width="8"/>
+    <circle class="ka-ring" cx="0" cy="0" r="34.0" fill="none" stroke="#a78bfa" stroke-width="8" stroke-linecap="round" transform="rotate(-90)"/>
+    <text x="0" y="5" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">93%</text>
+  </g>
+  <text x="156" y="350" fill="#f8fafc" font-size="13" font-weight="700">Apache Stewardship Coverage</text>
+  <text x="156" y="370" fill="#94a3b8" font-size="11">14 aligned / 15 active items verified</text>
+
+  <!-- Right Card -->
+  <rect x="494" y="74" width="430" height="330" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="516" y="102" fill="#f8fafc" font-size="14" font-weight="700">Domain Mastery &amp; Sample Maturity</text>
+  <text x="516" y="147" fill="#e2e8f0" font-size="12" font-weight="600">Concurrency</text><rect x="622" y="135" width="225.0" height="16" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/><rect class="ka-bar" style="animation-delay:0.15s" x="622" y="135" width="214.4" height="16" rx="8" fill="#38bdf8"/><text x="859" y="147" fill="#38bdf8" font-size="12" font-weight="700">95%</text><text x="906" y="147" text-anchor="end" fill="#94a3b8" font-size="10">n=4</text><text x="516" y="189" fill="#e2e8f0" font-size="12" font-weight="600">Security</text><rect x="622" y="177" width="225.0" height="16" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/><rect class="ka-bar" style="animation-delay:0.25s" x="622" y="177" width="191.2" height="16" rx="8" fill="#34d399"/><text x="859" y="189" fill="#34d399" font-size="12" font-weight="700">85%</text><text x="906" y="189" text-anchor="end" fill="#94a3b8" font-size="10">n=2</text><text x="516" y="231" fill="#e2e8f0" font-size="12" font-weight="600">Systems</text><rect x="622" y="219" width="225.0" height="16" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/><rect class="ka-bar" style="animation-delay:0.35s" x="622" y="219" width="191.2" height="16" rx="8" fill="#a78bfa"/><text x="859" y="231" fill="#a78bfa" font-size="12" font-weight="700">85%</text><text x="906" y="231" text-anchor="end" fill="#94a3b8" font-size="10">n=2</text><text x="516" y="273" fill="#e2e8f0" font-size="12" font-weight="600">Algorithms</text><rect x="622" y="261" width="225.0" height="16" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/><rect class="ka-bar" style="animation-delay:0.45s" x="622" y="261" width="180.5" height="16" rx="8" fill="#f59e0b"/><text x="859" y="273" fill="#f59e0b" font-size="12" font-weight="700">80%</text><text x="906" y="273" text-anchor="end" fill="#94a3b8" font-size="10">n=5</text><text x="516" y="315" fill="#e2e8f0" font-size="12" font-weight="600">Architecture</text><rect x="622" y="303" width="225.0" height="16" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1"/><rect class="ka-bar" style="animation-delay:0.55s" x="622" y="303" width="122.2" height="16" rx="8" fill="#fb7185"/><text x="859" y="315" fill="#fb7185" font-size="12" font-weight="700">54%</text><text x="906" y="315" text-anchor="end" fill="#94a3b8" font-size="10">n=3</text>
+</svg>

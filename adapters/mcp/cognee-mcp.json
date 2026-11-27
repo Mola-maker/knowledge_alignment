@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "cognee": {
+      "command": "uvx",
+      "args": ["cognee-mcp"],
+      "env": {
+        "LLM_API_KEY": "${LLM_API_KEY}",
+        "VECTOR_DB_PROVIDER": "lancedb",
+        "GRAPH_DATABASE_PROVIDER": "kuzu"
+      }
+    }
+  }
+}

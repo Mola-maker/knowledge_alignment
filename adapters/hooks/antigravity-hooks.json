@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "name": "knowledge-alignment-stop-gate",
+        "command": "python3 adapters/hooks/stop_gate.py --max-age-minutes 180",
+        "onFailure": "block_with_stderr",
+        "description": "Blocks completion if substantive code changed without a logged Knowledge Alignment or explicit Knowledge Debt deferral."
+      }
+    ]
+  }
+}

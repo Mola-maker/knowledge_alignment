@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "openmemory": {
+      "command": "npx",
+      "args": ["-y", "openmemory"],
+      "env": {
+        "MEM0_API_KEY": "${MEM0_API_KEY}",
+        "OPENMEMORY_CLIENT_NAME": "knowledge-alignment"
+      }
+    }
+  }
+}
