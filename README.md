@@ -122,15 +122,29 @@ python3 adapters/hooks/stop_gate.py --max-age-minutes 180
 
 ---
 
-## Authentic Apache-Style Human Endorsement Summary (`ka attest`)
+## Authentic Apache-Style Human Endorsement & SVG Certificate (`ka attest`)
 
-When you pass alignment (or explicitly defer under deadline), generate an authentic ASF / Airflow / DataFusion / Arrow stewardship attestation for your PR description and commit trailers:
+When you pass alignment (or explicitly defer under deadline), generate an authentic ASF / Airflow / DataFusion / Arrow stewardship attestation **plus a GitHub-ready animated SVG Stewardship Certificate** with a deterministic SHA-256 verification fingerprint:
 
 ```bash
-ka attest --project storage-engine --human "Alex Rivera" --email "alex@example.com" --format both
+ka attest --project storage-engine --human "mola" --email "229602071+Mola-maker@users.noreply.github.com" \
+  --format both --svg assets/demo-apache-certificate.svg
 ```
 
-Sample output:
+<p align="center">
+  <img src="assets/demo-apache-certificate.svg" alt="Apache-Inspired Human Stewardship Attestation Certificate (Verified Earned Sign-Off)" width="100%"/>
+</p>
+
+<details>
+<summary>Preview: How the Certificate Automatically Flags Open Knowledge Debt (<code>rag-service</code> Example)</summary>
+
+<p align="center">
+  <img src="assets/demo-apache-certificate-debt.svg" alt="Apache-Inspired Human Stewardship Certificate with Disclosed Open Knowledge Debt" width="100%"/>
+</p>
+
+</details>
+
+Sample Markdown & Git Trailer output:
 
 ```markdown
 ## Generative AI Tooling Disclosure & Human Stewardship Attestation
@@ -159,6 +173,31 @@ Signed-off-by: Alex Rivera <alex@example.com>
 ```
 
 > **Built-in Guardrail**: `ka attest` programmatically rejects AI model/agent names (Claude, GPT, Gemini, Copilot, Cursor, Codex, etc.) if passed to `Signed-off-by:` or `Co-authored-by:`.
+
+---
+
+## Multi-Language Stack SVGs (`ka render --stacks-dir`)
+
+Every alignment session automatically detects the active programming language stack (via `--language` or touched file extensions across **Python, Rust, Go, TypeScript, C++, Java/JVM, SQL, and Shell**) and renders both an overview matrix SVG and individual embeddable SVG badge cards:
+
+<p align="center">
+  <img src="assets/demo-language-stacks.svg" alt="Multi-Language Stack Knowledge Alignment Overview" width="100%"/>
+</p>
+
+Individual standalone stack SVG cards (ready to drop into repo READMEs or developer profiles):
+
+<p align="center">
+  <img src="assets/stacks/typescript.svg" alt="TypeScript Stack Card" width="48%"/>
+  <img src="assets/stacks/python.svg" alt="Python Stack Card" width="48%"/>
+  <img src="assets/stacks/rust.svg" alt="Rust Stack Card" width="48%"/>
+  <img src="assets/stacks/java.svg" alt="Java Stack Card" width="48%"/>
+  <img src="assets/stacks/cpp.svg" alt="C++ Stack Card" width="48%"/>
+  <img src="assets/stacks/go.svg" alt="Go Stack Card" width="48%"/>
+</p>
+
+```bash
+ka render --ledger examples/demo-ledger.jsonl --svg-dir assets --stacks-dir assets/stacks
+```
 
 ---
 
@@ -199,9 +238,10 @@ No tedious user surveys—`knowledge_alignment` calculates objective session met
 # Terminal sparkline report
 ka report --ledger examples/demo-ledger.jsonl
 
-# Generate interactive HTML dashboard (with Timeline Playback!), animated SVGs, GIF & PNG
+# Generate interactive HTML dashboard (with Timeline Playback!), animated SVGs, stack cards, GIF & PNG
 ka render --ledger examples/demo-ledger.jsonl \
   --svg-dir assets \
+  --stacks-dir assets/stacks \
   --html assets/demo-dashboard.html \
   --gif assets/demo-alignment-journey.gif \
   --png assets/demo-summary.png
@@ -221,9 +261,9 @@ ka render --ledger examples/demo-ledger.jsonl \
 knowledge_alignment/
 ├── skills/knowledge-alignment/   # Open Agent Skills package (SKILL.md, references/, scripts/ka.py)
 ├── adapters/                     # Always-on rules, Stop Hook gate, MCP templates, Apache PR template
-├── knowledge_alignment/          # Zero-dep Python core (ledger, provenance, memory/, analytics, visualize/)
+├── knowledge_alignment/          # Zero-dep Python core (ledger, provenance, stacks, memory/, analytics, visualize/)
 ├── examples/                     # Worked transcripts + 16-session longitudinal demo ledger
-├── assets/                       # Animated SVGs, animated GIF, PNG summary & interactive HTML dashboard
+├── assets/                       # Apache certificate SVGs, language stack cards (assets/stacks/), animated SVGs/GIF & HTML dashboard
 └── tests/                        # Pure-stdlib unittest suite
 ```
 

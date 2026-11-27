@@ -43,6 +43,7 @@ class AlignmentEvent:
     ai_tool: str = "AI Coding Harness"
     notes: str = ""
     resolved_debt_id: Optional[str] = None
+    language: str = ""
 
     def validate(self) -> None:
         if self.status not in {"aligned", "deferred"}:
@@ -87,6 +88,7 @@ class AlignmentEvent:
             ai_tool=str(raw.get("ai_tool") or "AI Coding Harness"),
             notes=str(raw.get("notes") or ""),
             resolved_debt_id=raw.get("resolved_debt_id"),
+            language=str(raw.get("language") or ""),
         )
 
 

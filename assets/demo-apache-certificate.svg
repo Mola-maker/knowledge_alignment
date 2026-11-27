@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="100%" role="img" aria-label="Human Stewardship Attestation Certificate">
+  <defs>
+    <linearGradient id="kaCertBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090f1d"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="kaGoldFrame" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="50%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="kaFeather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="55%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .ka-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ka-seal-ring {
+      stroke-dasharray: 238.76;
+      stroke-dashoffset: 238.76;
+      animation: kaSealDraw 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+    }
+    .ka-fade {
+      opacity: 0;
+      animation: kaFadeIn 0.55s ease-out forwards;
+    }
+    @keyframes kaSealDraw { to { stroke-dashoffset: 0.00; } }
+    @keyframes kaFadeIn { to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .ka-seal-ring { stroke-dashoffset: 0.00; animation: none; }
+      .ka-fade { opacity: 1; animation: none; }
+    }
+  </style>
+
+  <!-- Outer Frame & Double Border -->
+  <rect width="960" height="560" rx="18" fill="url(#kaCertBg)" stroke="url(#kaGoldFrame)" stroke-width="2"/>
+  <rect x="10" y="10" width="940" height="540" rx="13" fill="none" stroke="#24324a" stroke-width="1"/>
+
+  <!-- Geometric Quill & Shield Emblem (Original Vector Art) -->
+  <g transform="translate(36, 28)">
+    <rect width="58" height="58" rx="14" fill="#131c31" stroke="#334155" stroke-width="1.2"/>
+    <path d="M 29 10 L 45 17 L 45 31 C 45 41 37 47 29 50 C 21 47 13 41 13 31 L 13 17 Z" fill="#0b1120" stroke="#fbbf24" stroke-width="1.5"/>
+    <path d="M 21 40 C 23 29 29 19 39 14 C 37 24 32 33 23 39 Z" fill="url(#kaFeather)"/>
+    <line x1="20" y1="42" x2="36" y2="17" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Header Titles -->
+  <text x="110" y="47" fill="#fbbf24" font-size="11" font-weight="800" letter-spacing="1.6">INSPIRED BY THE APACHE WAY  •  COMPREHENSION OVER OUTPUT</text>
+  <text x="110" y="74" fill="#f8fafc" font-size="22" font-weight="800">Human Stewardship Attestation Certificate</text>
+  <text x="110" y="94" fill="#94a3b8" font-size="11.5">Project Scope: storage-engine  •  ASF Generative Tooling Guidance &amp; Human-Only Sign-Off</text>
+
+  <!-- Upper-Right Animated Verification Seal -->
+  <g transform="translate(866, 62)">
+    <circle cx="0" cy="0" r="38.0" fill="#111a2e" stroke="#23324d" stroke-width="6"/>
+    <circle class="ka-seal-ring" cx="0" cy="0" r="38.0" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" transform="rotate(-90)"/>
+    <text x="0" y="-3" text-anchor="middle" fill="#10b981" font-size="9.2" font-weight="800" letter-spacing="0.5">VERIFIED</text>
+    <text x="0" y="13" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">100%</text>
+  </g>
+  <rect x="708" y="45" width="108" height="24" rx="12" fill="#131c31" stroke="#10b981" stroke-width="1.2"/>
+  <text x="762" y="61" text-anchor="middle" fill="#10b981" font-size="9.8" font-weight="800" letter-spacing="0.6">EARNED SIGN-OFF</text>
+
+  <!-- Steward & Tooling Disclosure Row -->
+  <g transform="translate(40, 118)">
+    <rect width="432" height="74" rx="11" fill="#131c31" stroke="#28354f"/>
+    <rect width="4" height="74" rx="2" fill="#10b981"/>
+    <text x="16" y="22" fill="#94a3b8" font-size="10" font-weight="700" letter-spacing="0.9">ACCOUNTABLE HUMAN STEWARD (SIGNED-OFF-BY)</text>
+    <text x="16" y="45" fill="#f8fafc" font-size="12" font-weight="700">mola &lt;229602071+Mola-maker@users.noreply.github.com&gt;</text>
+    <text x="16" y="62" fill="#6ee7b7" font-size="10.5">Sole owner of correctness, security, license provenance &amp; maintenance</text>
+  </g>
+  <g transform="translate(488, 118)">
+    <rect width="432" height="74" rx="11" fill="#131c31" stroke="#28354f"/>
+    <rect width="4" height="74" rx="2" fill="#38bdf8"/>
+    <text x="16" y="22" fill="#94a3b8" font-size="10" font-weight="700" letter-spacing="0.9">GENERATIVE TOOLING DISCLOSURE (GENERATED-BY)</text>
+    <text x="16" y="45" fill="#f8fafc" font-size="14" font-weight="700">Claude Code</text>
+    <rect x="278" y="48" width="142" height="18" rx="9" fill="#0b1120" stroke="#334155"/>
+    <text x="349" y="60.5" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-weight="700">Zero Governance Authority</text>
+    <text x="16" y="62" fill="#94a3b8" font-size="10.5">Excluded from Signed-off-by / Co-authored-by</text>
+  </g>
+
+  <!-- 3 Summary Metric Cards -->
+  <g transform="translate(40, 206)">
+    <rect width="284" height="72" rx="11" fill="#131c31" stroke="#28354f"/>
+    <text x="16" y="22" fill="#94a3b8" font-size="10" font-weight="700" letter-spacing="0.8">AVG FEYNMAN DEPTH</text>
+    <text x="16" y="54" fill="#f8fafc" font-size="25" font-weight="800">3.71 <tspan fill="#94a3b8" font-size="14" font-weight="600">/ 5.00</tspan></text>
+    <text x="268" y="52" text-anchor="end" fill="#38bdf8" font-size="11" font-weight="700">Anti-Buzzword Checked</text>
+  </g>
+  <g transform="translate(338, 206)">
+    <rect width="284" height="72" rx="11" fill="#131c31" stroke="#28354f"/>
+    <text x="16" y="22" fill="#94a3b8" font-size="10" font-weight="700" letter-spacing="0.8">BLACK-BOX DEBT ELIMINATED</text>
+    <text x="16" y="54" fill="#f8fafc" font-size="25" font-weight="800">100.0%</text>
+    <text x="268" y="52" text-anchor="end" fill="#10b981" font-size="11" font-weight="700">7 aligned / 7 active</text>
+  </g>
+  <g transform="translate(636, 206)">
+    <rect width="284" height="72" rx="11" fill="#131c31" stroke="#28354f"/>
+    <text x="16" y="22" fill="#94a3b8" font-size="10" font-weight="700" letter-spacing="0.8">VERIFIED HUMAN PROOFS</text>
+    <text x="16" y="54" fill="#f8fafc" font-size="25" font-weight="800">7</text>
+    <text x="268" y="52" text-anchor="end" fill="#34d399" font-size="11" font-weight="700">5 first-pass mastery</text>
+  </g>
+
+  <!-- Recent Verified Concepts Proof Strip -->
+  <text x="40" y="302" fill="#cbd5e1" font-size="11" font-weight="700" letter-spacing="0.8">END-TO-END COMPREHENSION PROOF (RECENT ALIGNED INVARIANTS)</text>
+  <g class="ka-fade" style="animation-delay:0.25s" transform="translate(40, 312)"><rect width="212" height="64" rx="10" fill="#131c31" stroke="#28354f" stroke-width="1"/><rect width="3" height="64" rx="1.5" fill="#34d399"/><text x="12" y="23" fill="#f8fafc" font-size="12" font-weight="700">LSM-Tree Compaction</text><text x="12" y="42" fill="#94a3b8" font-size="10.5">algorithms  •  Tier 2</text><rect x="148" y="32" width="52" height="20" rx="6" fill="#0b1120" stroke="#34d399" stroke-width="1"/><text x="174" y="46" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">4.0/5</text></g><g class="ka-fade" style="animation-delay:0.35s" transform="translate(264, 312)"><rect width="212" height="64" rx="10" fill="#131c31" stroke="#28354f" stroke-width="1"/><rect width="3" height="64" rx="1.5" fill="#34d399"/><text x="12" y="23" fill="#f8fafc" font-size="12" font-weight="700">MVCC Snapshot Isolati...</text><text x="12" y="42" fill="#94a3b8" font-size="10.5">concurrency  •  Tier 2</text><rect x="148" y="32" width="52" height="20" rx="6" fill="#0b1120" stroke="#34d399" stroke-width="1"/><text x="174" y="46" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">4.5/5</text></g><g class="ka-fade" style="animation-delay:0.45s" transform="translate(488, 312)"><rect width="212" height="64" rx="10" fill="#131c31" stroke="#28354f" stroke-width="1"/><rect width="3" height="64" rx="1.5" fill="#34d399"/><text x="12" y="23" fill="#f8fafc" font-size="12" font-weight="700">Lock-Free SPSC Ring B...</text><text x="12" y="42" fill="#94a3b8" font-size="10.5">concurrency  •  Tier 2</text><rect x="148" y="32" width="52" height="20" rx="6" fill="#0b1120" stroke="#34d399" stroke-width="1"/><text x="174" y="46" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">4.5/5</text></g><g class="ka-fade" style="animation-delay:0.55s" transform="translate(712, 312)"><rect width="212" height="64" rx="10" fill="#131c31" stroke="#28354f" stroke-width="1"/><rect width="3" height="64" rx="1.5" fill="#34d399"/><text x="12" y="23" fill="#f8fafc" font-size="12" font-weight="700">Backpressure Bounded ...</text><text x="12" y="42" fill="#94a3b8" font-size="10.5">concurrency  •  Tier 2</text><rect x="148" y="32" width="52" height="20" rx="6" fill="#0b1120" stroke="#34d399" stroke-width="1"/><text x="174" y="46" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">5.0/5</text></g>
+
+  <!-- Explicit Unknowns / Open Debt Callout -->
+  <g transform="translate(40, 394)">
+    <rect width="880" height="70" rx="11" fill="#062c22" stroke="#10b981" stroke-width="1.2"/>
+    <text x="16" y="24" fill="#6ee7b7" font-size="10.5" font-weight="800" letter-spacing="0.8">EXPLICIT UNKNOWNS &amp; KNOWLEDGE DEBT: NONE</text>
+    <text x="16" y="48" fill="#f1f5f9" font-size="12" font-weight="600">All substantive AI-assisted changes passed human reverse-grill comprehension verification.</text>
+  </g>
+
+  <!-- Footer Trailers & Fingerprint Bar -->
+  <g transform="translate(40, 480)">
+    <rect width="880" height="46" rx="9" fill="#0b1120" stroke="#24324a"/>
+    <text x="16" y="20" class="ka-mono" fill="#fbbf24" font-size="10.5" font-weight="700">Attestation Fingerprint: KA-3379-178F-3A16-B299</text>
+    <text x="864" y="20" text-anchor="end" class="ka-mono" fill="#94a3b8" font-size="10.5">Knowledge-Debt: none</text>
+    <text x="16" y="37" class="ka-mono" fill="#cbd5e1" font-size="10.5">Generated-by: Claude Code  |  Signed-off-by: mola &lt;229602071+Mola-maker@users.noreply.github.com&gt;</text>
+  </g>
+</svg>

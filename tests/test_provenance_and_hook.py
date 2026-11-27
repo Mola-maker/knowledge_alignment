@@ -17,6 +17,7 @@ from knowledge_alignment.provenance import (
     generate_pr_attestation,
     validate_human_attribution,
 )
+from knowledge_alignment.visualize.certificate_svg import compute_attestation_fingerprint
 
 
 class TestProvenanceAndHook(unittest.TestCase):
@@ -59,6 +60,11 @@ class TestProvenanceAndHook(unittest.TestCase):
         self.assertIn("End-to-End Human Comprehension & Alignment Proof", pr_md)
         self.assertIn("Explicitly Called-Out Unknowns & Open Knowledge Debt", pr_md)
         self.assertIn("HNSW Graph Quantization", pr_md)
+
+        fp1 = compute_attestation_fingerprint(events, open_debts, "Alex Rivera", "Claude Code")
+        fp2 = compute_attestation_fingerprint(events, open_debts, "Alex Rivera", "Claude Code")
+        self.assertEqual(fp1, fp2)
+        self.assertTrue(fp1.startswith("KA-"))
 
     def test_stop_gate_filter_and_enforcement(self) -> None:
         self.assertEqual(filter_substantive_files(["README.md", "docs/guide.md", "logo.png"]), [])

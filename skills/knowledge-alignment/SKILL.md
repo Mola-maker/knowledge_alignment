@@ -111,21 +111,22 @@ Once the developer passes (or explicitly defers):
    ```
    *(If this session resolved an existing Knowledge Debt item, also run `ka paydown --debt-id <id>`.)*
 
-2. **Emit Authentic Apache-Style Human Endorsement Summary**:
-   Generate or present the PR/commit stewardship summary so the human developer can review and sign off cleanly:
+2. **Emit Authentic Apache-Style Human Endorsement Summary & SVG Certificate**:
+   Generate or present the PR/commit stewardship summary (and optional animated SVG certificate) so the human developer can review and sign off cleanly:
    ```bash
    python3 skills/knowledge-alignment/scripts/ka.py attest \
      --project "<repo-or-project>" \
      --ai-tool "<agent/model-name>" \
      --human "<Developer Name>" \
      --email "<developer@example.com>" \
-     --format both
+     --format both \
+     --svg "<optional-certificate.svg>"
    ```
    - Disclose AI strictly via `Generated-by:` (never `Signed-off-by:` or `Co-authored-by:`).
    - Surface aligned invariants (`Knowledge-Aligned:`) and **explicitly call out any open Knowledge Debt** (`Knowledge-Debt:`) so reviewers are never ambushed by an opaque AI dump.
 
 3. **Suggest Visualization When Useful**:
-   Mention `ka report` (CLI sparklines) or `ka render --html ... --svg-dir ... --gif ...` whenever the developer wants to inspect their understanding, efficiency, and ROI curves.
+   Mention `ka report` (CLI sparklines) or `ka render --html ... --svg-dir ... --stacks-dir ... --gif ...` whenever the developer wants to inspect their understanding, efficiency, ROI curves, Apache certificate, or per-language stack cards.
 
 ---
 

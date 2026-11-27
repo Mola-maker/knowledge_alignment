@@ -110,6 +110,7 @@ class AlignmentLedger:
         files: Optional[List[str]] = None,
         ai_tool: str = "AI Coding Harness",
         timestamp: Optional[str] = None,
+        language: str = "",
     ) -> Tuple[AlignmentEvent, KnowledgeDebtItem]:
         ts = timestamp or utc_now_iso()
         event = AlignmentEvent(
@@ -130,6 +131,7 @@ class AlignmentLedger:
             files=list(files or []),
             ai_tool=ai_tool,
             notes=reason,
+            language=language,
         )
         self.ensure_dirs()
         with self.ledger_path.open("a", encoding="utf-8") as fh:

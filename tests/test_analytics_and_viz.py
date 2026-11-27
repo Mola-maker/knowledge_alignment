@@ -9,11 +9,15 @@ import xml.etree.ElementTree as ET
 
 from knowledge_alignment.analytics import compute_analytics
 from knowledge_alignment.demo_data import build_demo_dataset
+from knowledge_alignment.stacks import compute_language_stacks, infer_language_stack
 from knowledge_alignment.visualize import (
     render_animated_gif,
+    render_apache_certificate_svg,
     render_debt_and_mastery_svg,
     render_growth_curves_svg,
     render_html_dashboard,
+    render_language_stacks_svg,
+    render_single_stack_card_svg,
     render_terminal_report,
     sparkline,
 )
@@ -73,6 +77,73 @@ class TestAnalyticsAndViz(unittest.TestCase):
             self.assertTrue(png_path.exists())
             with Image.open(gif_path) as im:
                 self.assertEqual(getattr(im, "n_frames", 1), 12)
+
+    def test_language_stack_inference_and_svgs(self) -> None:
+        self.assertEqual(infer_language_stack(["src/main.rs"]).name, "Rust")
+        self.assertEqual(infer_language_stack(["pkg/server.go"]).name, "Go")
+        self.assertEqual(infer_language_stack(["web/app.tsx"]).name, "TypeScript")
+        self.assertEqual(infer_language_stack(["core/bloom.hpp"]).name, "C++")
+        self.assertEqual(infer_language_stack(["tx/Mvcc.java"]).name, "Java")
+        self.assertEqual(infer_language_stack(["migrations/001.sql"]).name, "SQL")
+        self.assertEqual(infer_language_stack(["scripts/deploy.sh"]).name, "Shell")
+        self.assertEqual(infer_language_stack(["README.txt"], explicit_language="py").name, "Python")
+
+        events, debts = build_demo_dataset()
+        stacks = compute_language_stacks(events, debts)
+        self.assertEqual({s.language for s in stacks}, {"Python", "Rust", "Go", "TypeScript", "C++", "Java"})
+
+        grid_svg = render_language_stacks_svg(stacks)
+        self.assertNotIn("<script", grid_svg.lower())
+        self.assertIn("TypeScript", grid_svg)
+        self.assertIn("Rust", grid_svg)
+        ET.fromstring(grid_svg)
+
+        for st in stacks:
+            card_svg = render_single_stack_card_svg(st)
+            self.assertNotIn("<script", card_svg.lower())
+            self.assertIn(st.language, card_svg)
+            ET.fromstring(card_svg)
+
+    def test_apache_certificate_svg_clean_and_debt_states(self) -> None:
+        events, debts = build_demo_dataset()
+
+        se_events = [e for e in events if e.project == "storage-engine"]
+        se_open = [d for d in debts if d.project == "storage-engine" and d.status == "open"]
+        clean_svg = render_apache_certificate_svg(
+            events=se_events,
+            open_debts=se_open,
+            human_name="mola",
+            human_email="mola@example.com",
+            ai_tool="Claude Code",
+            project="storage-engine",
+        )
+        self.assertNotIn("<script", clean_svg.lower())
+        self.assertIn("EARNED SIGN-OFF", clean_svg)
+        self.assertIn("KNOWLEDGE DEBT: NONE", clean_svg)
+        ET.fromstring(clean_svg)
+
+        rag_events = [e for e in events if e.project == "rag-service"]
+        rag_open = [d for d in debts if d.project == "rag-service" and d.status == "open"]
+        debt_svg = render_apache_certificate_svg(
+            events=rag_events,
+            open_debts=rag_open,
+            human_name="mola",
+            human_email="mola@example.com",
+            ai_tool="Cursor",
+            project="rag-service",
+        )
+        self.assertNotIn("<script", debt_svg.lower())
+        self.assertIn("DEBT DISCLOSED", debt_svg)
+        self.assertIn("HNSW Graph Quantization", debt_svg)
+        ET.fromstring(debt_svg)
+
+        with self.assertRaises(ValueError):
+            render_apache_certificate_svg(
+                events=se_events,
+                open_debts=[],
+                human_name="Claude Code",
+                human_email="ai@example.com",
+            )
 
 
 if __name__ == "__main__":

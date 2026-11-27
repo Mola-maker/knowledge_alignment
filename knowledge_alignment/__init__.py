@@ -9,6 +9,11 @@ from .provenance import (
     generate_pr_attestation,
     validate_human_attribution,
 )
+from .stacks import (
+    LanguageStackSummary,
+    compute_language_stacks,
+    infer_language_stack,
+)
 
 __version__ = "0.1.0"
 
@@ -18,11 +23,14 @@ __all__ = [
     "AlignmentLedger",
     "AnalyticsReport",
     "KnowledgeDebtItem",
+    "LanguageStackSummary",
     "MemoryDocument",
     "__version__",
     "compute_analytics",
+    "compute_language_stacks",
     "generate_commit_trailers",
     "generate_pr_attestation",
+    "infer_language_stack",
     "resolve_ka_home",
     "validate_human_attribution",
 ]

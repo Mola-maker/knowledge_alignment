@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -73,10 +74,49 @@ class TestCLIAndSkill(unittest.TestCase):
             self.assertIn("Raft Snapshot", attest_out)
 
             svg_dir = Path(tmp) / "svgs"
+            stacks_dir = Path(tmp) / "stacks"
+            cert_svg = Path(tmp) / "cert.svg"
             html_out = Path(tmp) / "dash.html"
-            run_ka("render", "--svg-dir", str(svg_dir), "--html", str(html_out))
+            run_ka(
+                "attest",
+                "--project", "sandbox",
+                "--format", "svg",
+                "--svg", str(cert_svg),
+            )
+            self.assertTrue(cert_svg.exists())
+            ET.parse(cert_svg)
+
+            run_ka(
+                "render",
+                "--svg-dir", str(svg_dir),
+                "--stacks-dir", str(stacks_dir),
+                "--html", str(html_out),
+            )
             self.assertTrue((svg_dir / "growth-curves.svg").exists())
+            self.assertTrue((svg_dir / "language-stacks.svg").exists())
+            self.assertTrue((svg_dir / "apache-certificate.svg").exists())
+            self.assertTrue((stacks_dir / "architecture.svg").exists() or len(list(stacks_dir.glob("*.svg"))) >= 1)
             self.assertTrue(html_out.exists())
+
+            bad = subprocess.run(
+                [
+                    sys.executable,
+                    str(SKILL_SHIM),
+                    "attest",
+                    "--project",
+                    "sandbox",
+                    "--human",
+                    "Claude Code",
+                ],
+                cwd=str(REPO_ROOT),
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(bad.returncode, 1)
+            self.assertIn("Error: ASF Attribution Policy violation", bad.stderr)
+            self.assertNotIn("Traceback", bad.stderr)
 
 
 if __name__ == "__main__":
